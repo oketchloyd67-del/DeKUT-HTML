@@ -1,0 +1,204 @@
+.join-wrapper {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    gap: 26px;
+    max-width: 1000px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .join-form-card {
+    padding: clamp(24px, 3.5vw, 38px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .join-aside {
+    padding: 30px 26px;
+    border-radius: var(--radius-lg);
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .join-aside::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 106, 33, 0.4), transparent 68%);
+  }
+  .join-aside h3 {
+    position: relative;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #ffd9c2;
+  }
+  .join-aside ul {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    margin: 20px 0 26px;
+    padding: 0;
+    list-style: none;
+  }
+  .join-aside li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #d5d9df;
+  }
+  .join-aside li::before {
+    content: "\2713";
+    position: absolute;
+    left: 0;
+    color: var(--orange);
+    font-weight: 900;
+  }
+  .aside-contact {
+    position: relative;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.8rem;
+    color: #9aa1ac;
+  }
+  .aside-contact strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .aside-contact a {
+    color: #ffb992;
+    text-decoration: none;
+  }
+  .aside-contact a:hover {
+    text-decoration: underline;
+  }
+  .form-row {
+    margin-bottom: 18px;
+  }
+  .form-row label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .form-row input[type="text"],
+  .form-row input[type="email"],
+  .form-row input[type="tel"],
+  .form-row select {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #d7dbe2;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .form-row input::placeholder {
+    color: #a3aab4;
+  }
+  .form-row input:focus,
+  .form-row select:focus {
+    outline: none;
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(242, 106, 33, 0.16);
+  }
+  .form-grid-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .error-msg {
+    display: none;
+    margin-top: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #dc2626;
+  }
+  .form-row.invalid .error-msg {
+    display: block;
+  }
+  .form-row.invalid input,
+  .form-row.invalid select {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+  }
+  .checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .checkbox-row input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  .checkbox-row label {
+    flex: 1;
+    margin-bottom: 0;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.55;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .checkbox-row .error-msg {
+    flex-basis: 100%;
+    margin-top: 0;
+  }
+  .form-feedback {
+    display: none;
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .form-feedback.show {
+    display: block;
+  }
+  .form-feedback.success {
+    background: #ecfdf3;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+  .form-feedback.error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  @media (max-width: 880px) {
+    .join-wrapper {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+    }
+    .join-aside {
+      order: -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .form-grid-two {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
