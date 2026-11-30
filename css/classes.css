@@ -1,0 +1,180 @@
+.class-cards-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 44px;
+  }
+  .mini-class-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .mini-class-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+  }
+  .mini-class-card img {
+    width: 100%;
+    height: 148px;
+    object-fit: cover;
+  }
+  .mini-class-info {
+    padding: 18px;
+  }
+  .mini-class-info h3 {
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .mini-class-info p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .table-scroll-hint {
+    display: none;
+  }
+  .table-responsive {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    -webkit-overflow-scrolling: touch;
+  }
+  .timetable-table {
+    width: 100%;
+    min-width: 860px;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .timetable-table thead th {
+    padding: 16px 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .timetable-table thead th:first-child {
+    border-radius: 0;
+    text-align: left;
+    padding-left: 22px;
+  }
+  .timetable-table tbody td {
+    padding: 18px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    vertical-align: middle;
+    color: var(--muted);
+  }
+  .timetable-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .timetable-table tbody tr:nth-child(even) {
+    background: #fafbfc;
+  }
+  .timetable-table tbody tr:hover {
+    background: #fdf3ec;
+  }
+  .timetable-table tbody td:first-child {
+    padding-left: 22px;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .timetable-table tbody td strong {
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+  .timetable-table small {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 0.72rem;
+    color: #8a919c;
+  }
+  .timetable-table em {
+    font-size: 0.78rem;
+    font-style: normal;
+    font-weight: 700;
+    color: #9aa1ab;
+  }
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .tag-yoga {
+    background: #fdf1e3;
+    color: #a55a1c;
+  }
+  .tag-spin {
+    background: #e6f4fd;
+    color: #146c9c;
+  }
+  .tag-boxing {
+    background: #fdeaea;
+    color: #b23131;
+  }
+  .tag-crossfit {
+    background: #fdece2;
+    color: #bd4f14;
+  }
+  .center-cta {
+    margin-top: 36px;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .class-cards-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .table-scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .table-scroll-hint svg {
+      flex: 0 0 auto;
+      width: 15px;
+      height: 15px;
+      color: var(--orange);
+    }
+    .timetable-table thead th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+    }
+    .timetable-table tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #fff;
+      box-shadow: 1px 0 0 var(--line), 10px 0 14px -12px rgba(16, 20, 26, 0.4);
+    }
+    .timetable-table tbody tr:nth-child(even) td:first-child {
+      background: #fafbfc;
+    }
+    .timetable-table tbody tr:hover td:first-child {
+      background: #fdf3ec;
+    }
+  }
+  @media (max-width: 560px) {
+    .class-cards-strip {
+      grid-template-columns: 1fr;
+    }
+    .mini-class-card img {
+      height: 170px;
+    }
+  }
