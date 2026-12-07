@@ -4,7 +4,7 @@
  */
 
 const MemberData = (() => {
-  const API_BASE = '/api';
+  const API_BASE = 'https://fit-life-gym-dib1.onrender.com/api';
 
   async function getMembers() {
     try {

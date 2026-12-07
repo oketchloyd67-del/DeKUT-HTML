@@ -114,9 +114,9 @@
   async function updateStats() {
     try {
       const [membersRes, revenueRes, trainersRes] = await Promise.all([
-        fetch('/api/members/count'),
-        fetch('/api/revenue'),
-        fetch('/api/trainers')
+        fetch('https://fit-life-gym-dib1.onrender.com/api/members/count'),
+        fetch('https://fit-life-gym-dib1.onrender.com/api/revenue'),
+        fetch('https://fit-life-gym-dib1.onrender.com/api/trainers')
       ]);
       
       const memberData = await membersRes.json();
@@ -205,7 +205,7 @@
   // Render trainers
   async function renderTrainers(filter) {
     try {
-      const response = await fetch('/api/trainers');
+      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers');
       trainersData = await response.json();
       
       var filtered = trainersData;
@@ -254,7 +254,7 @@
   // Render payments
   async function renderPayments(filter) {
     try {
-      const response = await fetch('/api/payments');
+      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/payments');
       paymentsData = await response.json();
       
       const tableBody = document.getElementById("payments-table-body");
@@ -372,7 +372,7 @@
       if (!email) return;
       
       try {
-        const response = await fetch('/api/trainers', {
+        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -407,7 +407,7 @@
       };
       
       try {
-        const response = await fetch('/api/settings', {
+        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(settings)
@@ -444,7 +444,7 @@
       });
       
       try {
-        const response = await fetch('/api/settings', {
+        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pricing: pricing })
@@ -467,7 +467,7 @@
   // Load saved settings
   async function loadSettings() {
     try {
-      const response = await fetch('/api/settings');
+      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings');
       if (response.ok) {
         const settings = await response.json();
         if (settings.gymName) document.getElementById("setting-gym-name").value = settings.gymName;
@@ -549,7 +549,7 @@
       if (!trainer) return;
       
       const newStatus = !trainer.active;
-      const response = await fetch('/api/trainers/' + id, {
+      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers/' + id, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: newStatus })

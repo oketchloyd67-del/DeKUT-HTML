@@ -176,7 +176,7 @@
     if (saved) {
       // Process payment for the membership
       try {
-        const paymentResponse = await fetch('/api/payments', {
+        const paymentResponse = await fetch('https://fit-life-gym-dib1.onrender.com/api/payments', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
