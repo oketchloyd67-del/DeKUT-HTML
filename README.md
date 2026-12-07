@@ -44,9 +44,47 @@ A responsive marketing site for FitLife Gym, Nairobi, project by the Bitcoiner's
 python3 -m http.server 8000
 ```
 Then open `http://localhost:8000`.
-## Notes
-- The join form validates and confirms in the browser. It does not submit to a server or payment provider yet.
-- The chat assistant answers common questions from a local script.
-- WhatsApp and phone links use `+254 712 345 678`.
+## Features Added
 
-No environment variables or build command are required.
+This enhanced version includes:
+
+- **Server-side data storage**: All member, trainer, and payment data stored in JSON files
+- **Admin Dashboard**: Full admin panel at `/admin.html` to manage all aspects
+- **Payment Processing**: Payment system at `/payment.html` with automatic amount calculation
+- **Trainer Management**: Add, view, and toggle active/inactive status for trainers
+- **Member Status**: View active/inactive status of all members
+- **Payment History**: View complete payment transaction history in admin panel
+
+## API Endpoints
+
+### Members
+- `GET /api/members` - Get all members
+- `GET /api/members/count` - Get member count
+- `POST /api/members` - Register new member
+- `PUT /api/members/:id` - Update member
+- `DELETE /api/members/:id` - Delete member
+
+### Trainers
+- `GET /api/trainers` - Get all trainers
+- `POST /api/trainers` - Add new trainer
+- `PUT /api/trainers/:id` - Update trainer (including active/inactive status)
+
+### Payments
+- `GET /api/payments` - Get all payments
+- `GET /api/payments/total` - Get total revenue
+- `POST /api/payments` - Process payment
+
+### Settings
+- `GET /api/settings` - Get gym settings
+- `PUT /api/settings` - Update settings
+
+### Revenue
+- `GET /api/revenue` - Get revenue statistics
+
+## Notes
+
+- The join form validates and submits to the server
+- The chat assistant answers common questions from a local script
+- WhatsApp and phone links use `+254 712 345 678`
+
+No environment variables are required. Just run `npm start`.

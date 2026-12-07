@@ -129,7 +129,22 @@
     feedback.textContent = message;
     feedback.className = "form-feedback show " + type;
   };
-  form.addEventListener("submit", function (event) {
+  // Initialize member count display
+  async function updateMemberCount() {
+    try {
+      var count = await MemberData.getMemberCount();
+      var display = document.getElementById("member-count-display");
+      if (display) {
+        display.textContent = count;
+      }
+    } catch (e) {
+      console.warn('Form: Error updating member count', e);
+    }
+  }
+
+  updateMemberCount();
+
+  form.addEventListener("submit", async function (event) {
     event.preventDefault();
     var firstInvalid = null;
     validators.forEach(function (field) {
@@ -148,35 +163,74 @@
     var emailAddress = email.value.trim();
     var phoneValue = phone.value.trim();
     var goalValue = document.getElementById("goal") ? document.getElementById("goal").value : "";
-    // Save member data to localStorage
+    // Save member data via API
     var memberData = {
       fullname: fullname.value.trim(),
       email: emailAddress,
       phone: phoneValue,
       plan: chosenPlan,
       billing: chosenBilling,
-      goal: goalValue,
-      registeredAt: new Date().toISOString()
+      goal: goalValue
     };
-    var saved = MemberData.saveMember(memberData);
+    var saved = await MemberData.saveMember(memberData);
     if (saved) {
-      showFeedback(
-        "Thanks, " +
-          name +
-          "! Your " +
-          chosenPlan +
-          " membership request (" +
-          chosenBilling.toLowerCase() +
-          " billing) is in. We will contact you at " +
-          emailAddress +
-          " within one business day to activate your membership.",
-        "success"
-      );
-    } else {
-      showFeedback(
-        "Registration submitted! (Note: This is a demo - data is stored locally in your browser)",
-        "success"
-      );
+      // Process payment for the membership
+      try {
+        const paymentResponse = await fetch('/api/payments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            memberId: saved.id,
+            paymentMethod: 'card'
+          })
+        });
+        if (paymentResponse.ok) {
+          const paymentData = await paymentResponse.json();
+          showFeedback(
+            "Thanks, " +
+              name +
+              "! Your " +
+              chosenPlan +
+              " membership request (" +
+              chosenBilling.toLowerCase() +
+              " billing) is in. A payment of $" +
+              parseFloat(paymentData.payment.amount).toFixed(2) +
+              " has been processed. We will contact you at " +
+              emailAddress +
+              " within one business day to activate your membership.",
+            "success"
+          );
+          updateMemberCount(); // Refresh member count after successful registration
+        } else {
+          showFeedback(
+            "Thanks, " +
+              name +
+              "! Your " +
+              chosenPlan +
+              " membership request (" +
+              chosenBilling.toLowerCase() +
+              " billing) is in. We will contact you at " +
+              emailAddress +
+              " within one business day to activate your membership.",
+            "success"
+          );
+          updateMemberCount(); // Refresh member count after successful registration
+        }
+      } catch (e) {
+        showFeedback(
+          "Thanks, " +
+            name +
+            "! Your " +
+            chosenPlan +
+            " membership request (" +
+            chosenBilling.toLowerCase() +
+            " billing) is in. We will contact you at " +
+            emailAddress +
+            " within one business day to activate your membership.",
+          "success"
+        );
+        updateMemberCount(); // Refresh member count after successful registration
+      }
     }
     feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
