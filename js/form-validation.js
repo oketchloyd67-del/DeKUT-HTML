@@ -146,18 +146,38 @@
     var chosenPlan = plan.value;
     var chosenBilling = billing ? billing.value : "Monthly";
     var emailAddress = email.value.trim();
-    showFeedback(
-      "Thanks, " +
-        name +
-        "! Your " +
-        chosenPlan +
-        " membership request (" +
-        chosenBilling.toLowerCase() +
-        " billing) is in. We will contact you at " +
-        emailAddress +
-        " within one business day to activate your membership.",
-      "success"
-    );
+    var phoneValue = phone.value.trim();
+    var goalValue = document.getElementById("goal") ? document.getElementById("goal").value : "";
+    // Save member data to localStorage
+    var memberData = {
+      fullname: fullname.value.trim(),
+      email: emailAddress,
+      phone: phoneValue,
+      plan: chosenPlan,
+      billing: chosenBilling,
+      goal: goalValue,
+      registeredAt: new Date().toISOString()
+    };
+    var saved = MemberData.saveMember(memberData);
+    if (saved) {
+      showFeedback(
+        "Thanks, " +
+          name +
+          "! Your " +
+          chosenPlan +
+          " membership request (" +
+          chosenBilling.toLowerCase() +
+          " billing) is in. We will contact you at " +
+          emailAddress +
+          " within one business day to activate your membership.",
+        "success"
+      );
+    } else {
+      showFeedback(
+        "Registration submitted! (Note: This is a demo - data is stored locally in your browser)",
+        "success"
+      );
+    }
     feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 })();

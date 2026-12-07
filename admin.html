@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#121418" />
+    <noscript>
+      <style>
+        .reveal { opacity: 1; translate: 0 0; }
+        .photo-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+        .chat-widget { display: none; }
+      </style>
+    </noscript>
+    <meta name="description" content="FitLife Gym Admin Panel - Manage members, trainers, classes, and gym operations" />
+    <title>FitLife Gym | Admin Panel</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <nav class="navbar container" aria-label="Main navigation">
+        <a href="index.html" class="brand-logo">FITLIFE <span>GYM</span></a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="classes.html">Classes</a></li>
+          <li><a href="trainers.html">Trainers</a></li>
+          <li><a href="membership.html">Membership</a></li>
+          <li><a href="join.html">Join</a></li>
+          <li><a href="admin.html" class="active" aria-current="page">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <span class="admin-badge">Admin</span>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section class="page-head">
+        <div class="container">
+          <p class="eyebrow">Administration</p>
+          <h1 class="section-title">Admin Dashboard</h1>
+          <p class="page-subtitle">Manage members, trainers, classes, and gym operations</p>
+        </div>
+      </section>
+
+      <section class="section-block bg-light">
+        <div class="container">
+          <div class="admin-stats-grid">
+            <div class="stat-card reveal">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-number" id="stat-members">0</span>
+                <span class="stat-label">Total Members</span>
+              </div>
+            </div>
+            <div class="stat-card reveal">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-number" id="stat-trainers">4</span>
+                <span class="stat-label">Active Trainers</span>
+              </div>
+            </div>
+            <div class="stat-card reveal">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-number" id="stat-classes">16</span>
+                <span class="stat-label">Weekly Classes</span>
+              </div>
+            </div>
+            <div class="stat-card reveal">
+              <div class="stat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 20V10" />
+                  <path d="M18 20V4" />
+                  <path d="M6 20v-4" />
+                </svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-number" id="stat-revenue">$0</span>
+                <span class="stat-label">Monthly Revenue</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-nav-tab">
+            <button class="admin-tab-btn active" data-tab="members">Members</button>
+            <button class="admin-tab-btn" data-tab="trainers">Trainers</button>
+            <button class="admin-tab-btn" data-tab="classes">Classes</button>
+            <button class="admin-tab-btn" data-tab="settings">Settings</button>
+          </div>
+
+          <div class="admin-tab-content">
+            <!-- Members Tab -->
+            <div class="admin-tab-panel active" id="tab-members">
+              <div class="admin-toolbar">
+                <input type="text" id="member-search" class="admin-search" placeholder="Search members..." />
+                <button class="btn-orange btn-sm" id="export-members">Export Data</button>
+                <button class="btn-dark-outline btn-sm" id="clear-members">Clear All</button>
+              </div>
+              <div class="admin-table-wrapper">
+                <table class="admin-table" id="members-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Plan</th>
+                      <th>Billing</th>
+                      <th>Goal</th>
+                      <th>Registered</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="members-table-body">
+                    <tr>
+                      <td colspan="9" class="empty-state">No members registered yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Trainers Tab -->
+            <div class="admin-tab-panel" id="tab-trainers">
+              <div class="admin-toolbar">
+                <input type="text" id="trainer-search" class="admin-search" placeholder="Search trainers..." />
+                <button class="btn-orange btn-sm" id="add-trainer-btn">Add Trainer</button>
+              </div>
+              <div class="trainers-admin-grid" id="trainers-admin-grid">
+                <!-- Trainer cards will be rendered here -->
+              </div>
+            </div>
+
+            <!-- Classes Tab -->
+            <div class="admin-tab-panel" id="tab-classes">
+              <div class="admin-toolbar">
+                <span class="admin-info-text">View and manage weekly class schedule</span>
+              </div>
+              <div class="table-responsive">
+                <table class="timetable-table" id="classes-admin-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time</th>
+                      <th scope="col">Monday</th>
+                      <th scope="col">Tuesday</th>
+                      <th scope="col">Wednesday</th>
+                      <th scope="col">Thursday</th>
+                      <th scope="col">Friday</th>
+                      <th scope="col">Saturday</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>07:00 AM</strong></td>
+                      <td>Yoga - Sarah</td>
+                      <td>Spin - David</td>
+                      <td>Yoga - Sarah</td>
+                      <td>Spin - David</td>
+                      <td>CrossFit - Brian</td>
+                      <td>Yoga - Sarah</td>
+                    </tr>
+                    <tr>
+                      <td><strong>09:30 AM</strong></td>
+                      <td>CrossFit - Brian</td>
+                      <td>Boxing - Amina</td>
+                      <td>CrossFit - Brian</td>
+                      <td>Boxing - Amina</td>
+                      <td>Spin - David</td>
+                      <td>CrossFit - Brian</td>
+                    </tr>
+                    <tr>
+                      <td><strong>05:00 PM</strong></td>
+                      <td>Boxing - Amina</td>
+                      <td>Yoga - Sarah</td>
+                      <td>Boxing - Amina</td>
+                      <td>CrossFit - Brian</td>
+                      <td>Boxing - Amina</td>
+                      <td>Spin - David</td>
+                    </tr>
+                    <tr>
+                      <td><strong>06:30 PM</strong></td>
+                      <td>Spin - David</td>
+                      <td>CrossFit - Brian</td>
+                      <td>Spin - David</td>
+                      <td>Yoga - Sarah</td>
+                      <td>CrossFit - Brian</td>
+                      <td><em>Open Gym</em></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="admin-tab-panel" id="tab-settings">
+              <div class="settings-section">
+                <h3>Gym Information</h3>
+                <div class="settings-form">
+                  <div class="form-row">
+                    <label for="setting-gym-name">Gym Name</label>
+                    <input type="text" id="setting-gym-name" value="FitLife Gym" />
+                  </div>
+                  <div class="form-row">
+                    <label for="setting-phone">Contact Phone</label>
+                    <input type="tel" id="setting-phone" value="+254 712 345 678" />
+                  </div>
+                  <div class="form-row">
+                    <label for="setting-email">Contact Email</label>
+                    <input type="email" id="setting-email" value="hello@fitlifegym.co.ke" />
+                  </div>
+                  <div class="form-row">
+                    <label for="setting-location">Location</label>
+                    <input type="text" id="setting-location" value="Nairobi, Kenya" />
+                  </div>
+                  <button class="btn-orange" id="save-settings">Save Settings</button>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <h3>Pricing Plans</h3>
+                <div class="admin-pricing-edit">
+                  <div class="pricing-edit-card" data-plan="Basic">
+                    <h4>Basic</h4>
+                    <div class="form-row">
+                      <label>Monthly Price ($)</label>
+                      <input type="number" class="plan-price-input" value="30" min="0" step="0.01" />
+                    </div>
+                    <div class="form-row">
+                      <label>Features</label>
+                      <textarea class="plan-features-input" rows="3">Full gym equipment access, Locker room & showers, 1 free fitness assessment</textarea>
+                    </div>
+                  </div>
+                  <div class="pricing-edit-card" data-plan="Pro">
+                    <h4>Pro</h4>
+                    <div class="form-row">
+                      <label>Monthly Price ($)</label>
+                      <input type="number" class="plan-price-input" value="55" min="0" step="0.01" />
+                    </div>
+                    <div class="form-row">
+                      <label>Features</label>
+                      <textarea class="plan-features-input" rows="3">24/7 full gym access, Unlimited yoga, spin, boxing & CrossFit, Monthly body composition check, Custom nutrition guide</textarea>
+                    </div>
+                  </div>
+                  <div class="pricing-edit-card" data-plan="Elite">
+                    <h4>Elite</h4>
+                    <div class="form-row">
+                      <label>Monthly Price ($)</label>
+                      <input type="number" class="plan-price-input" value="90" min="0" step="0.01" />
+                    </div>
+                    <div class="form-row">
+                      <label>Features</label>
+                      <textarea class="plan-features-input" rows="3">Everything in the Pro plan, 4 personal training sessions per month, Dedicated private locker, Priority class booking & guest passes</textarea>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn-orange" id="save-pricing" style="margin-top: 16px;">Save Pricing</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-bar">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo">FITLIFE <span>GYM</span></a>
+          <p>Strength, conditioning, and recovery coaching for every level. Train with purpose.</p>
+        </div>
+        <ul class="footer-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="classes.html">Classes</a></li>
+          <li><a href="trainers.html">Trainers</a></li>
+          <li><a href="membership.html">Membership</a></li>
+          <li><a href="join.html">Join</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </div>
+      <div class="container footer-bottom">
+        <span>&copy; 2026 FitLife Gym. All rights reserved.</span>
+        <span>Nairobi, Kenya</span>
+      </div>
+    </footer>
+
+    <div class="site-widgets">
+      <a class="whatsapp-fab" href="https://wa.me/254712345678?text=Hi%20FitLife%20Gym" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+        <svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+          <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+        </svg>
+      </a>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/members.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>
