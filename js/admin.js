@@ -1,13 +1,9 @@
-/**
- * Admin Panel JavaScript
- * Manages members, trainers, classes, and gym settings
- * Uses server-side JSON storage via API
- */
+
 
 (function () {
   "use strict";
 
-  // API host: same origin when this server hosts the pages, otherwise the deployed backend
+  
   var API_BASE = window.FITLIFE_API_BASE || "/api";
 
   // DOM Elements
@@ -30,7 +26,7 @@
   var membersData = [];
   var paymentsData = [];
 
-  // Tab system (delegated so dynamically added tabs, like Payments, also work)
+  
   var activateTab = async function (btn) {
     var tab = btn.getAttribute("data-tab");
     document.querySelectorAll(".admin-tab-btn").forEach(function (b) {
@@ -101,7 +97,7 @@
             </table>
           </div>
           <div style="margin-top: 20px; padding: 16px; background: #f5f6f8; border-radius: 10px; text-align: center;">
-            <strong>Total Revenue: <span id="total-revenue-display">$0.00</span></strong>
+            <strong>Total Revenue: <span id="total-revenue-display">Ksh 0</span></strong>
           </div>
         `;
         tabContent.appendChild(paymentsPanel);
@@ -130,7 +126,7 @@
       statMembers.textContent = memberData.count;
       
       const revenueData = await revenueRes.json();
-      statRevenue.textContent = "$" + parseFloat(revenueData.monthlyRevenue).toLocaleString();
+      statRevenue.textContent = "Ksh " + parseFloat(revenueData.monthlyRevenue).toLocaleString("en-KE");
       
       const trainersData = await trainersRes.json();
       const activeTrainers = trainersData.filter(t => t.active).length;
@@ -301,7 +297,7 @@
           '<td>' + escapeHtml(payment.memberEmail) + '</td>' +
           '<td>' + escapeHtml(payment.plan) + '</td>' +
           '<td>' + escapeHtml(payment.billing) + '</td>' +
-          '<td style="font-weight: bold; color: #16a34a;">$' + parseFloat(payment.amount).toFixed(2) + '</td>' +
+          '<td style="font-weight: bold; color: #16a34a;">Ksh ' + parseFloat(payment.amount).toLocaleString("en-KE", { maximumFractionDigits: 2 }) + '</td>' +
           '<td>' + escapeHtml(payment.paymentMethod || 'Card') + '</td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' + dateStr + '</td>' +
@@ -312,7 +308,7 @@
       const totalEl = document.getElementById("total-revenue-display");
       if (totalEl) {
         const total = paymentsData.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
-        totalEl.textContent = "$" + total.toFixed(2);
+        totalEl.textContent = "Ksh " + total.toLocaleString("en-KE", { maximumFractionDigits: 2 });
       }
     } catch (e) {
       console.warn('Admin: Error rendering payments', e);

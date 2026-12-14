@@ -1,7 +1,3 @@
-/**
- * MemberData - API-based data layer using server-side JSON storage
- * Stores member registrations via REST API to server
- */
 
 const MemberData = (() => {
   const API_BASE = window.FITLIFE_API_BASE || '/api';

@@ -49,6 +49,13 @@ const writeData = (filename, data) => {
   }
 };
 
+// Tuma payment gateway configuration (M-Pesa STK push)
+const TUMA_BASE_URL = process.env.TUMA_BASE_URL || 'https://api.tuma.co.ke';
+const TUMA_API_KEY = process.env.TUMA_API_KEY || 'tuma_cfdb5a0ccc6813c0a7ecf909c963abf5e76aecfe353eac898cbb369982b0e919_1786731357';
+const TUMA_EMAIL = process.env.TUMA_EMAIL || 'claimsagency254@gmail.com';
+const TUMA_CALLBACK_URL =
+  process.env.TUMA_CALLBACK_URL || 'https://fit-life-gym-dib1.onrender.com/api/payments/tuma/callback';
+
 // Initialize default data if files don't exist
 const initDefaultData = () => {
   if (!fs.existsSync(getDataPath('trainers.json'))) {
@@ -65,10 +72,11 @@ const initDefaultData = () => {
       phone: "+254 712 345 678",
       email: "hello@fitlifegym.co.ke",
       location: "Nairobi, Kenya",
+      currency: "KES",
       pricing: {
-        Basic: { price: 30, features: "Full gym equipment access, Locker room & showers, 1 free fitness assessment" },
-        Pro: { price: 55, features: "24/7 full gym access, Unlimited yoga, spin, boxing & CrossFit, Monthly body composition check, Custom nutrition guide" },
-        Elite: { price: 90, features: "Everything in the Pro plan, 4 personal training sessions per month, Dedicated private locker, Priority class booking & guest passes" }
+        Basic: { price: 100, features: "Full gym equipment access, Locker room & showers, 1 free fitness assessment" },
+        Pro: { price: 500, features: "24/7 full gym access, Unlimited yoga, spin, boxing & CrossFit, Monthly body composition check, Custom nutrition guide" },
+        Elite: { price: 900, features: "Everything in the Pro plan, 4 personal training sessions per month, Dedicated private locker, Priority class booking & guest passes" }
       }
     });
   }
@@ -166,6 +174,71 @@ const saveSettings = (data) => writeData('settings.json', data);
 
 const PLAN_NAMES = ['Basic', 'Pro', 'Elite'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Prices are in Kenya Shillings (KES)
+const PLAN_PRICES_KES = { Basic: 100, Pro: 500, Elite: 900 };
+const MIN_AMOUNT_KES = 100;
+const YEARLY_DISCOUNT = 0.8;
+
+// Amount to charge for a member's plan, in KES
+const amountForMember = (member, settings) => {
+  const pricing = (settings && settings.pricing) || {};
+  const plan = member && member.plan;
+  const configured = pricing[plan] ? parseFloat(pricing[plan].price) : NaN;
+  const monthly = Math.round(Math.max(MIN_AMOUNT_KES, isFinite(configured) ? configured : PLAN_PRICES_KES[plan] || MIN_AMOUNT_KES));
+  return member && member.billing === 'Yearly' ? Math.round(monthly * 12 * YEARLY_DISCOUNT) : monthly;
+};
+
+// Convert 0704168516 / +254704168516 / 254704168516 to 254704168516
+const normalizePhone = (value) => {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.indexOf('254') === 0) digits = digits.slice(3);
+  else if (digits.indexOf('0') === 0) digits = digits.slice(1);
+  return /^(7|1)\d{8}$/.test(digits) ? '254' + digits : '';
+};
+
+// Tuma access token (valid for one hour, so we cache it)
+let tumaToken = { value: '', expiresAt: 0 };
+const getTumaToken = async () => {
+  if (tumaToken.value && Date.now() < tumaToken.expiresAt) {
+    return tumaToken.value;
+  }
+  const response = await fetch(TUMA_BASE_URL + '/auth/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: TUMA_EMAIL, api_key: TUMA_API_KEY })
+  });
+  const data = await response.json().catch(() => ({}));
+  const token = data && data.data && data.data.token;
+  if (!response.ok || !token) {
+    throw new Error((data && data.message) || 'Could not connect to the payment service.');
+  }
+  tumaToken = { value: token, expiresAt: Date.now() + 55 * 60 * 1000 };
+  return token;
+};
+
+const sendStkPush = async (amount, phone, description) => {
+  const token = await getTumaToken();
+  const response = await fetch(TUMA_BASE_URL + '/payment/stk-push', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + token
+    },
+    body: JSON.stringify({
+      amount: Number(amount),
+      phone: phone,
+      callback_url: TUMA_CALLBACK_URL,
+      description: String(description || 'FitLife Gym payment').slice(0, 255)
+    })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data || data.success === false) {
+    throw new Error((data && data.message) || 'The payment prompt could not be sent. Please try again.');
+  }
+  return data.data || {};
+};
 
 const findMemberByEmail = (email) =>
   getMembers().find(
@@ -383,16 +456,7 @@ app.post('/api/payments', (req, res) => {
     return res.status(404).json({ error: 'Member not found. Please register first.' });
   }
 
-  const pricing = getSettings().pricing || {};
-  const planPrices = {
-    Basic: pricing.Basic ? pricing.Basic.price : 30,
-    Pro: pricing.Pro ? pricing.Pro.price : 55,
-    Elite: pricing.Elite ? pricing.Elite.price : 90
-  };
-  let amount = parseFloat(planPrices[member.plan]) || 0;
-  if (member.billing === 'Yearly') {
-    amount = amount * 12 * 0.8;
-  }
+  const amount = amountForMember(member, getSettings());
 
   const newPayment = {
     id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
@@ -402,8 +466,9 @@ app.post('/api/payments', (req, res) => {
     plan: member.plan,
     billing: member.billing,
     amount: amount.toFixed(2),
+    currency: 'KES',
     status: 'completed',
-    paymentMethod: req.body.paymentMethod || 'card',
+    paymentMethod: req.body.paymentMethod || 'manual',
     paidAt: new Date().toISOString()
   };
 
@@ -413,6 +478,108 @@ app.post('/api/payments', (req, res) => {
   } else {
     res.status(500).json({ error: 'Failed to save payment' });
   }
+});
+
+// Send an M-Pesa STK push to the member's phone and record a pending payment
+app.post('/api/payments/stk-push', async (req, res) => {
+  const members = getMembers();
+  const member = members.find((m) => m.id === req.body.memberId);
+  if (!member) {
+    return res.status(404).json({ error: 'Member not found. Please register first.' });
+  }
+
+  const phone = normalizePhone(req.body.phone || member.phone);
+  if (!phone) {
+    return res.status(400).json({ error: 'Enter a valid Safaricom number, for example 0704168516.' });
+  }
+
+  const amount = amountForMember(member, getSettings());
+  const payments = getPayments();
+  const payment = {
+    id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+    memberId: member.id,
+    memberName: member.fullname,
+    memberEmail: member.email,
+    plan: member.plan,
+    billing: member.billing,
+    amount: amount.toFixed(2),
+    currency: 'KES',
+    phone: phone,
+    paymentMethod: 'mpesa',
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    const result = await sendStkPush(
+      amount,
+      phone,
+      'FitLife Gym ' + member.plan + ' ' + member.billing.toLowerCase() + ' membership'
+    );
+    payment.merchantRequestId = result.merchant_request_id || '';
+    payment.checkoutRequestId = result.checkout_request_id || '';
+    payment.status = 'pending';
+    payments.push(payment);
+    savePayments(payments);
+    res.json({
+      success: true,
+      message: result.customer_message || 'Check your phone and enter your M-Pesa PIN.',
+      payment: payment
+    });
+  } catch (e) {
+    console.error('STK push failed:', e.message);
+    res.status(502).json({ error: e.message || 'Could not send the payment prompt. Please try again.' });
+  }
+});
+
+// Tuma sends the payment result here after the member enters their PIN
+app.post('/api/payments/tuma/callback', (req, res) => {
+  const body = req.body || {};
+  const checkoutId = body.checkout_request_id || body.checkoutRequestId || '';
+  const merchantId = body.merchant_request_id || body.merchantRequestId || '';
+  const payments = getPayments();
+  const payment = payments.find(
+    (p) =>
+      (checkoutId && p.checkoutRequestId === checkoutId) ||
+      (merchantId && p.merchantRequestId === merchantId)
+  );
+
+  if (!payment) {
+    return res.json({ success: true, message: 'No matching payment' });
+  }
+
+  const code = Number(body.result_code);
+  const status = String(body.status || '').toLowerCase();
+  if (code === 0 || status === 'completed') {
+    payment.status = 'completed';
+    payment.mpesaReceipt = body.mpesa_receipt_number || '';
+    payment.paidAt = new Date().toISOString();
+  } else {
+    payment.status = 'failed';
+    payment.failureReason = body.failure_reason || body.result_desc || 'Payment was not completed.';
+  }
+  payment.resultCode = Number.isFinite(code) ? code : null;
+  savePayments(payments);
+  res.json({ success: true, message: 'Callback received' });
+});
+
+// The payment page polls this while the member completes the prompt on their phone
+app.get('/api/payments/status/:id', (req, res) => {
+  const payment = getPayments().find((p) => p.id === req.params.id);
+  if (!payment) {
+    return res.status(404).json({ error: 'Payment not found' });
+  }
+  res.json({
+    id: payment.id,
+    status: payment.status,
+    amount: payment.amount,
+    currency: payment.currency || 'KES',
+    plan: payment.plan,
+    billing: payment.billing,
+    mpesaReceipt: payment.mpesaReceipt || '',
+    failureReason: payment.failureReason || '',
+    paidAt: payment.paidAt || ''
+  });
 });
 
 // Settings
@@ -439,7 +606,7 @@ app.get('/api/revenue', (req, res) => {
   let monthlyRevenue = 0;
   members.forEach(m => {
     if (m.active) {
-      const prices = settings?.pricing || { Basic: 30, Pro: 55, Elite: 90 };
+      const prices = settings?.pricing || { Basic: 100, Pro: 500, Elite: 900 };
       const price = prices[m.plan]?.price || 0;
       monthlyRevenue += price;
     }

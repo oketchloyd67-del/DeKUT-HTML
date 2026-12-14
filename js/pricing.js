@@ -12,7 +12,7 @@
   var YEARLY_DISCOUNT = 0.2;
   var MONTHS = 12;
   var formatMoney = function (amount) {
-    return "$" + amount.toLocaleString("en-US");
+    return "Ksh " + amount.toLocaleString("en-KE");
   };
   var updateBilling = function () {
     var yearly = toggle.checked;

@@ -14,10 +14,11 @@
         .chat-widget { display: none; }
       </style>
     </noscript>
-    <meta name="description" content="Process your FitLife Gym membership payment securely" />
+    <meta name="description" content="Pay your FitLife Gym membership with M-Pesa" />
     <title>FitLife Gym | Payment</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/payment.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -53,7 +54,7 @@
         <div class="container">
           <p class="eyebrow">Payment</p>
           <h1 class="section-title">Complete Your Payment</h1>
-          <p class="page-subtitle">Secure payment processing for your FitLife Gym membership</p>
+          <p class="page-subtitle">Pay your FitLife Gym membership with M-Pesa in Kenya Shillings</p>
         </div>
       </section>
 
@@ -63,82 +64,64 @@
             <div id="payment-status" class="form-feedback" style="display: none;"></div>
             
             <div id="payment-form-container">
-              <div class="bmi-card" style="grid-template-columns: 1fr;">
-                <div style="text-align: center; padding: 20px 0;">
-                  <div style="width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%; background: var(--orange-soft); display: flex; align-items: center; justify-content: center;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="width: 40px; height: 40px;">
-                      <rect x="2" y="4" width="20" height="16" rx="2" />
-                      <path d="M12 12v6M16 14h-4" />
-                    </svg>
+              <div class="pay-card">
+                <div class="pay-card-head">
+                  <span class="pay-badge">M-PESA</span>
+                  <h2>Pay with M-Pesa</h2>
+                  <p>We send a payment request to your phone. Enter your M-Pesa PIN to finish.</p>
+                </div>
+
+                <div class="pay-summary">
+                  <div class="pay-summary-row">
+                    <span>Membership plan</span>
+                    <strong id="payment-plan-display">Loading...</strong>
                   </div>
-                  <h3 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 8px;">Secure Payment</h3>
-                  <p style="color: var(--muted); font-size: 0.9rem;">Enter your payment details below to activate your membership</p>
+                  <div class="pay-summary-row">
+                    <span>Billing</span>
+                    <strong id="payment-billing-display">Loading...</strong>
+                  </div>
+                  <div class="pay-summary-row pay-total">
+                    <span>Amount to pay</span>
+                    <strong id="payment-amount-display">Ksh 0</strong>
+                  </div>
                 </div>
-                
-                <div style="padding: 24px 20px;">
-                  <form id="payment-form" class="join-form-card" style="padding: 0; border: none; box-shadow: none;" novalidate>
-                    <div style="background: var(--ink); color: #fff; padding: 20px; border-radius: 12px; margin-bottom: 24px; text-align: center;">
-                      <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: #ffd9c2; margin-bottom: 8px;">Membership Plan</div>
-                      <div id="payment-plan-display" style="font-size: 1.4rem; font-weight: 900;"></div>
-                      <div id="payment-amount-display" style="font-size: 2rem; font-weight: 900; color: var(--orange); margin-top: 8px;"></div>
-                      <div id="payment-billing-display" style="font-size: 0.82rem; color: #aab0ba; margin-top: 4px;"></div>
+
+                <form id="payment-form" novalidate>
+                  <div class="form-row">
+                    <label for="mpesa-phone">M-Pesa phone number *</label>
+                    <div class="phone-field">
+                      <span class="phone-prefix">+254</span>
+                      <input type="tel" id="mpesa-phone" placeholder="712 345 678" inputmode="numeric" autocomplete="tel" maxlength="13" required />
                     </div>
-                    
-                    <div class="form-row">
-                      <label for="card-name">Cardholder Name *</label>
-                      <input type="text" id="card-name" placeholder="Name on card" required />
-                      <small class="error-msg" id="error-card-name"></small>
-                    </div>
-                    
-                    <div class="form-row">
-                      <label for="card-number">Card Number *</label>
-                      <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" required />
-                      <small class="error-msg" id="error-card-number"></small>
-                    </div>
-                    
-                    <div class="form-grid-two" style="grid-template-columns: 1fr 1fr; gap: 16px;">
-                      <div class="form-row">
-                        <label for="card-expiry">Expiry Date *</label>
-                        <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" required />
-                        <small class="error-msg" id="error-card-expiry"></small>
-                      </div>
-                      <div class="form-row">
-                        <label for="card-cvv">CVV *</label>
-                        <input type="text" id="card-cvv" placeholder="123" maxlength="4" required />
-                        <small class="error-msg" id="error-card-cvv"></small>
-                      </div>
-                    </div>
-                    
-                    <div class="form-row">
-                      <label for="billing-address">Billing Address</label>
-                      <input type="text" id="billing-address" placeholder="Street address" />
-                    </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 10px; margin: 20px 0; padding: 12px; background: var(--mist); border-radius: 8px;">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="width: 20px; height: 20px; flex-shrink: 0;">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      </svg>
-                      <span style="font-size: 0.82rem; color: var(--muted);">Your payment is secured with industry-standard encryption</span>
-                    </div>
-                    
-                    <div class="checkbox-row" style="margin-bottom: 20px;">
-                      <input type="checkbox" id="terms-payment" name="terms-payment" required />
-                      <label for="terms-payment" style="font-size: 0.78rem; color: var(--muted);">
-                        I agree to the FitLife Gym payment terms and refund policy *
-                      </label>
-                      <small class="error-msg" id="error-terms-payment"></small>
-                    </div>
-                    
-                    <button type="submit" class="btn-orange btn-full" style="min-height: 50px;">
-                      Pay Now
-                    </button>
-                    
-                    <div style="text-align: center; margin-top: 16px; font-size: 0.74rem; color: var(--muted);">
-                      Alternative: <a href="https://wa.me/254712345678?text=I%20want%20to%20pay%20for%20my%20membership" target="_blank" style="color: var(--orange);">Pay via WhatsApp</a> | 
-                      <a href="tel:+254712345678" style="color: var(--orange);">Call to pay</a>
-                    </div>
-                  </form>
-                </div>
+                    <small class="field-hint">Use a Safaricom number that can receive the payment prompt.</small>
+                    <small class="error-msg" id="error-mpesa-phone"></small>
+                  </div>
+
+                  <div class="pay-steps">
+                    <div class="pay-step"><span>1</span> Tap Send payment request.</div>
+                    <div class="pay-step"><span>2</span> Check your phone for the M-Pesa prompt.</div>
+                    <div class="pay-step"><span>3</span> Enter your PIN. This page updates by itself.</div>
+                  </div>
+
+                  <div class="checkbox-row">
+                    <input type="checkbox" id="terms-payment" name="terms-payment" required />
+                    <label for="terms-payment">I agree to the FitLife Gym payment terms and refund policy *</label>
+                    <small class="error-msg" id="error-terms-payment"></small>
+                  </div>
+
+                  <button type="submit" class="btn-orange btn-full pay-submit">Send payment request</button>
+
+                  <div class="pay-waiting" id="payment-waiting" hidden>
+                    <span class="pay-spinner" aria-hidden="true"></span>
+                    <span id="payment-waiting-text">Waiting for you to enter your M-Pesa PIN...</span>
+                  </div>
+
+                  <p class="pay-note">
+                    Trouble paying?
+                    <a href="https://wa.me/254712345678?text=I%20want%20to%20pay%20for%20my%20membership" target="_blank" rel="noopener">Pay via WhatsApp</a>
+                    or <a href="tel:+254712345678">call the front desk</a>.
+                  </p>
+                </form>
               </div>
             </div>
           </div>

@@ -1,11 +1,4 @@
-/**
- * FitLife API location
- *
- * The Express backend can be hosted separately from the static pages
- * (for example Render for the API and Vercel for the HTML/CSS/JS).
- * Pages served by the backend itself use the same-origin /api path;
- * any other host goes straight to the deployed backend.
- */
+
 (function () {
   "use strict";
 

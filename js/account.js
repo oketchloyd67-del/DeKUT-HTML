@@ -52,8 +52,8 @@
       .map(function (payment) {
         var amount = parseFloat(payment.amount) || 0;
         return (
-          "<li><strong>$" +
-          amount.toFixed(2) +
+          "<li><strong>Ksh " +
+          amount.toLocaleString("en-KE", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) +
           "</strong> &middot; " +
           formatDate(payment.paidAt) +
           "<span>" +
@@ -96,8 +96,11 @@
     }
     if (latest) {
       showFeedback(
-        "Payment of $" +
-          (parseFloat(latest.amount) || 0).toFixed(2) +
+        "Payment of Ksh " +
+          (parseFloat(latest.amount) || 0).toLocaleString("en-KE", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+          }) +
           " received on " +
           formatDate(latest.paidAt) +
           ". Your membership is active.",

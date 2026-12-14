@@ -1,7 +1,3 @@
-/**
- * MemberAuth - member signup, login and session helpers
- * Talks to the local Express API (/api) and keeps the session token in localStorage
- */
 
 const MemberAuth = (() => {
   "use strict";

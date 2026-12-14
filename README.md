@@ -88,7 +88,10 @@ This enhanced version includes:
 ### Payments
 - `GET /api/payments` - Get all payments
 - `GET /api/payments/total` - Get total revenue
-- `POST /api/payments` - Process payment
+- `POST /api/payments` - Record a manual payment
+- `POST /api/payments/stk-push` - Send an M-Pesa STK push to the member's phone (Tuma)
+- `GET /api/payments/status/:id` - Check the status of an M-Pesa payment
+- `POST /api/payments/tuma/callback` - Tuma payment result callback
 
 ### Settings
 - `GET /api/settings` - Get gym settings
@@ -100,7 +103,8 @@ This enhanced version includes:
 ## Notes
 
 - The join form creates a member account, then sends the member to their account page to pay
-- Payment amounts come from the plan pricing in settings (yearly billing is 20% off)
+- Payment amounts come from the plan pricing in settings and are charged in Kenya Shillings (yearly billing is 20% off)
+- M-Pesa STK push uses Tuma. Set `TUMA_API_KEY`, `TUMA_EMAIL`, and `TUMA_CALLBACK_URL` in the environment to override the built-in defaults
 - `data/` is never served over HTTP, so member records and password hashes stay private
 - The chat assistant answers common questions from a local script
 - WhatsApp and phone links use `+254 712 345 678`

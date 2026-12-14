@@ -30,7 +30,7 @@
     {
       pattern: /(plan|price|pricing|cost|membership|fee|pay|cheap|expensive)/,
       text:
-        "We have three plans: Basic at $30 per month, Pro at $55, and Elite at $90. Yearly billing saves 20%, and Pro is the most popular if you want unlimited classes.",
+        "We have three plans: Basic at Ksh 100 per month, Pro at Ksh 500, and Elite at Ksh 900. Yearly billing saves 20%, and Pro is the most popular if you want unlimited classes.",
       links: [
         { label: "Compare plans", href: "membership.html" },
         { label: "Join now", href: "join.html" }
