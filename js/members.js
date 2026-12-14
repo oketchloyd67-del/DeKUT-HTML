@@ -4,7 +4,7 @@
  */
 
 const MemberData = (() => {
-  const API_BASE = 'https://fit-life-gym-dib1.onrender.com/api';
+  const API_BASE = '/api';
 
   async function getMembers() {
     try {
@@ -31,7 +31,10 @@ const MemberData = (() => {
         body: JSON.stringify(memberData)
       });
       
-      if (!response.ok) throw new Error('Failed to save member');
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.error || 'Failed to save member');
+      }
       const result = await response.json();
       
       // Also save to localStorage as fallback
@@ -82,10 +85,14 @@ const MemberData = (() => {
 
   async function clearAll() {
     try {
-      // Note: In production, this would require authentication
+      const response = await fetch(`${API_BASE}/members`, {
+        method: 'DELETE'
+      });
+      if (!response.ok) throw new Error('Failed to clear members');
       localStorage.removeItem('fitlife_members_offline');
       return true;
     } catch (e) {
+      console.warn('MemberData: Error clearing members via API', e);
       return false;
     }
   }

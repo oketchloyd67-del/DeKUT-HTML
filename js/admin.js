@@ -27,28 +27,32 @@
   var membersData = [];
   var paymentsData = [];
 
-  // Tab system
-  var tabBtns = document.querySelectorAll(".admin-tab-btn");
-  var tabPanels = document.querySelectorAll(".admin-tab-panel");
+  // Tab system (delegated so dynamically added tabs, like Payments, also work)
+  var activateTab = async function (btn) {
+    var tab = btn.getAttribute("data-tab");
+    document.querySelectorAll(".admin-tab-btn").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    document.querySelectorAll(".admin-tab-panel").forEach(function (p) {
+      p.classList.toggle("active", p.id === "tab-" + tab);
+    });
+    btn.classList.add("active");
 
-  tabBtns.forEach(function (btn) {
-    btn.addEventListener("click", async function () {
-      var tab = btn.getAttribute("data-tab");
-      tabBtns.forEach(function (b) { b.classList.remove("active"); });
-      tabPanels.forEach(function (p) {
-        p.classList.remove("active");
-        if (p.id === "tab-" + tab) {
-          p.classList.add("active");
-        }
-      });
-      btn.classList.add("active");
-      
-      // Load payments tab data when selected
-      if (tab === "payments") {
-        await renderPayments();
+    // Load payments tab data when selected
+    if (tab === "payments") {
+      await renderPayments();
+    }
+  };
+
+  var tabNav = document.querySelector(".admin-nav-tab");
+  if (tabNav) {
+    tabNav.addEventListener("click", function (event) {
+      var btn = event.target.closest(".admin-tab-btn");
+      if (btn) {
+        activateTab(btn);
       }
     });
-  });
+  }
 
   // Add Payments tab to the navigation if it doesn't exist
   function addPaymentsTab() {
@@ -114,9 +118,9 @@
   async function updateStats() {
     try {
       const [membersRes, revenueRes, trainersRes] = await Promise.all([
-        fetch('https://fit-life-gym-dib1.onrender.com/api/members/count'),
-        fetch('https://fit-life-gym-dib1.onrender.com/api/revenue'),
-        fetch('https://fit-life-gym-dib1.onrender.com/api/trainers')
+        fetch('/api/members/count'),
+        fetch('/api/revenue'),
+        fetch('/api/trainers')
       ]);
       
       const memberData = await membersRes.json();
@@ -205,7 +209,7 @@
   // Render trainers
   async function renderTrainers(filter) {
     try {
-      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers');
+      const response = await fetch('/api/trainers');
       trainersData = await response.json();
       
       var filtered = trainersData;
@@ -254,7 +258,7 @@
   // Render payments
   async function renderPayments(filter) {
     try {
-      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/payments');
+      const response = await fetch('/api/payments');
       paymentsData = await response.json();
       
       const tableBody = document.getElementById("payments-table-body");
@@ -350,7 +354,10 @@
     clearBtn.addEventListener("click", async function () {
       if (confirm("Are you sure you want to delete all member data? This cannot be undone.")) {
         try {
-          await MemberData.clearAll();
+          const cleared = await MemberData.clearAll();
+          if (!cleared) {
+            throw new Error("the server could not clear member records");
+          }
           await renderMembers("");
           await updateStats();
           alert("All member data has been cleared.");
@@ -372,7 +379,7 @@
       if (!email) return;
       
       try {
-        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers', {
+        const response = await fetch('/api/trainers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -407,7 +414,7 @@
       };
       
       try {
-        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings', {
+        const response = await fetch('/api/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(settings)
@@ -444,7 +451,7 @@
       });
       
       try {
-        const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings', {
+        const response = await fetch('/api/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pricing: pricing })
@@ -467,7 +474,7 @@
   // Load saved settings
   async function loadSettings() {
     try {
-      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/settings');
+      const response = await fetch('/api/settings');
       if (response.ok) {
         const settings = await response.json();
         if (settings.gymName) document.getElementById("setting-gym-name").value = settings.gymName;
@@ -549,7 +556,7 @@
       if (!trainer) return;
       
       const newStatus = !trainer.active;
-      const response = await fetch('https://fit-life-gym-dib1.onrender.com/api/trainers/' + id, {
+      const response = await fetch('/api/trainers/' + id, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: newStatus })

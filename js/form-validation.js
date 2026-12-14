@@ -7,10 +7,13 @@
   var fullname = document.getElementById("fullname");
   var email = document.getElementById("email");
   var phone = document.getElementById("phone");
+  var password = document.getElementById("password");
+  var confirmPassword = document.getElementById("confirm-password");
   var plan = document.getElementById("selected-plan");
   var billing = document.getElementById("billing-cycle");
   var terms = document.getElementById("terms");
   var feedback = document.getElementById("form-feedback");
+  var submitBtn = form.querySelector('button[type="submit"]');
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var validators = [
     {
@@ -52,6 +55,32 @@
         }
         if (digits.length < 7 || digits.length > 15) {
           return "Please enter a valid phone number.";
+        }
+        return "";
+      }
+    },
+    {
+      input: password,
+      error: document.getElementById("error-password"),
+      validate: function (value) {
+        if (!value) {
+          return "Please choose a password.";
+        }
+        if (value.length < 8) {
+          return "Your password must be at least 8 characters.";
+        }
+        return "";
+      }
+    },
+    {
+      input: confirmPassword,
+      error: document.getElementById("error-confirm-password"),
+      validate: function (value) {
+        if (!value) {
+          return "Please confirm your password.";
+        }
+        if (password && value !== password.value) {
+          return "Passwords do not match.";
         }
         return "";
       }
@@ -138,7 +167,7 @@
         display.textContent = count;
       }
     } catch (e) {
-      console.warn('Form: Error updating member count', e);
+      console.warn("Form: Error updating member count", e);
     }
   }
 
@@ -161,77 +190,50 @@
     var chosenPlan = plan.value;
     var chosenBilling = billing ? billing.value : "Monthly";
     var emailAddress = email.value.trim();
-    var phoneValue = phone.value.trim();
-    var goalValue = document.getElementById("goal") ? document.getElementById("goal").value : "";
-    // Save member data via API
     var memberData = {
       fullname: fullname.value.trim(),
       email: emailAddress,
-      phone: phoneValue,
+      phone: phone.value.trim(),
       plan: chosenPlan,
       billing: chosenBilling,
-      goal: goalValue
+      goal: document.getElementById("goal")
+        ? document.getElementById("goal").value
+        : "",
+      password: password.value
     };
-    var saved = await MemberData.saveMember(memberData);
-    if (saved) {
-      // Process payment for the membership
-      try {
-        const paymentResponse = await fetch('https://fit-life-gym-dib1.onrender.com/api/payments', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            memberId: saved.id,
-            paymentMethod: 'card'
-          })
-        });
-        if (paymentResponse.ok) {
-          const paymentData = await paymentResponse.json();
-          showFeedback(
-            "Thanks, " +
-              name +
-              "! Your " +
-              chosenPlan +
-              " membership request (" +
-              chosenBilling.toLowerCase() +
-              " billing) is in. A payment of $" +
-              parseFloat(paymentData.payment.amount).toFixed(2) +
-              " has been processed. We will contact you at " +
-              emailAddress +
-              " within one business day to activate your membership.",
-            "success"
-          );
-          updateMemberCount(); // Refresh member count after successful registration
-        } else {
-          showFeedback(
-            "Thanks, " +
-              name +
-              "! Your " +
-              chosenPlan +
-              " membership request (" +
-              chosenBilling.toLowerCase() +
-              " billing) is in. We will contact you at " +
-              emailAddress +
-              " within one business day to activate your membership.",
-            "success"
-          );
-          updateMemberCount(); // Refresh member count after successful registration
-        }
-      } catch (e) {
-        showFeedback(
-          "Thanks, " +
-            name +
-            "! Your " +
-            chosenPlan +
-            " membership request (" +
-            chosenBilling.toLowerCase() +
-            " billing) is in. We will contact you at " +
-            emailAddress +
-            " within one business day to activate your membership.",
-          "success"
-        );
-        updateMemberCount(); // Refresh member count after successful registration
+    var originalText = submitBtn ? submitBtn.textContent : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating your account...";
+    }
+    try {
+      await MemberAuth.register(memberData);
+      showFeedback(
+        "Welcome, " +
+          name +
+          "! Your " +
+          chosenPlan +
+          " membership (" +
+          chosenBilling.toLowerCase() +
+          " billing) is set up. Taking you to your account to complete payment...",
+        "success"
+      );
+      updateMemberCount();
+      window.location.href = "account.html";
+      return;
+    } catch (e) {
+      showFeedback(
+        e.message || "We could not create your account. Please try again.",
+        "error"
+      );
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
       }
     }
-    feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (feedback) {
+      feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   });
 })();

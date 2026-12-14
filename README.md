@@ -7,14 +7,20 @@ A responsive marketing site for FitLife Gym, Nairobi, project by the Bitcoiner's
 | `classes.html` | Weekly class timetable and class overviews |
 | `trainers.html` | Coach profiles and booking calls to action |
 | `membership.html` | Plan comparison with monthly and yearly pricing |
-| `join.html` | Registration form with validation and confirmation |
+| `join.html` | Registration (signup) form with validation and account creation |
+| `login.html` | Member login for existing accounts |
+| `account.html` | Member dashboard: plan, status, billing, and payment history |
+| `payment.html` | Membership payment for a registered member |
+| `admin.html` | Admin dashboard for members, trainers, payments, and settings |
 | `credits.html` | Photography sources and licences |
 ## Included features
 - Auto-rotating hero slideshow and an auto-scrolling activity gallery on the home page
 - Responsive navigation with a mobile menu
 - BMI calculator with metric and imperial units
 - Monthly and yearly membership pricing switch
+- Member accounts: signup with a password, login, logout, and a member dashboard
 - Join form validation, plan prefill from membership links, and inline confirmation
+- Hashed passwords with signed session tokens, and a protected member account page
 - Floating WhatsApp shortcut and a front-desk chat assistant with quick answers
 - SVG and PNG favicons, safe-area support, reduced-motion handling, and keyboard-accessible controls
 ## Project structure
@@ -36,6 +42,9 @@ A responsive marketing site for FitLife Gym, Nairobi, project by the Bitcoiner's
 │   ├── bmi.js
 │   ├── pricing.js
 │   ├── form-validation.js
+│   ├── auth.js
+│   ├── login.js
+│   ├── account.js
 │   └── chatbot.js
 ├── index.html
 └── ...
@@ -57,8 +66,15 @@ This enhanced version includes:
 
 ## API Endpoints
 
+### Auth
+- `POST /api/auth/register` - Create an account (returns a session token)
+- `POST /api/auth/login` - Log in and receive a session token
+- `GET /api/auth/me` - Current member and their payments (requires `Authorization: Bearer <token>`)
+- `POST /api/auth/logout` - End the client session
+
 ### Members
 - `GET /api/members` - Get all members
+- `DELETE /api/members` - Remove all member records (admin "Clear All")
 - `GET /api/members/count` - Get member count
 - `POST /api/members` - Register new member
 - `PUT /api/members/:id` - Update member
@@ -83,7 +99,9 @@ This enhanced version includes:
 
 ## Notes
 
-- The join form validates and submits to the server
+- The join form creates a member account, then sends the member to their account page to pay
+- Payment amounts come from the plan pricing in settings (yearly billing is 20% off)
+- `data/` is never served over HTTP, so member records and password hashes stay private
 - The chat assistant answers common questions from a local script
 - WhatsApp and phone links use `+254 712 345 678`
 

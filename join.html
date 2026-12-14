@@ -56,7 +56,7 @@
         </ul>
         <div class="nav-actions">
           <a
-            href="join.html"
+            href="account.html"
             class="profile-icon"
             title="Member account"
             aria-label="Member account"
@@ -134,6 +134,32 @@
               </div>
               <div class="form-grid-two">
                 <div class="form-row">
+                  <label for="password">Password *</label>
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <small class="error-msg" id="error-password"></small>
+                </div>
+                <div class="form-row">
+                  <label for="confirm-password">Confirm Password *</label>
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    name="confirm-password"
+                    placeholder="Re-enter your password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <small class="error-msg" id="error-confirm-password"></small>
+                </div>
+              </div>
+              <div class="form-grid-two">
+                <div class="form-row">
                   <label for="selected-plan">Membership Plan *</label>
                   <select id="selected-plan" name="plan" required>
                     <option value="">-- Choose a Plan --</option>
@@ -182,6 +208,9 @@
                 role="status"
                 aria-live="polite"
               ></div>
+              <p class="login-switch">
+                Already a member? <a href="login.html">Log in</a>.
+              </p>
             </form>
             <div class="member-count-badge" style="text-align: center; font-size: 0.72rem; color: #8d949f; margin-top: 12px;">
               <span id="member-count-display"></span> members registered
@@ -344,6 +373,8 @@
     </div>
     <script src="js/main.js"></script>
     <script src="js/chatbot.js"></script>
+    <script src="js/members.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/form-validation.js"></script>
   </body>
 </html>
