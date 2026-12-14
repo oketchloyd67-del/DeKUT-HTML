@@ -17,6 +17,8 @@
     return;
   }
 
+  var API_BASE = window.FITLIFE_API_BASE || "/api";
+
   var params = new URLSearchParams(window.location.search);
   var memberId = params.get("member") || "";
   var member = null;
@@ -76,7 +78,7 @@
 
   var loadPricing = async function () {
     try {
-      var response = await fetch("/api/settings");
+      var response = await fetch(API_BASE + "/settings");
       if (!response.ok) {
         return;
       }
@@ -137,7 +139,7 @@
     }
 
     try {
-      var response = await fetch("/api/members");
+      var response = await fetch(API_BASE + "/members");
       if (!response.ok) {
         throw new Error("Failed to load members");
       }
@@ -216,7 +218,7 @@
   };
 
   var processPayment = async function () {
-    var response = await fetch("/api/payments", {
+    var response = await fetch(API_BASE + "/payments", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

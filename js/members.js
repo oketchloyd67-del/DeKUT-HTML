@@ -4,7 +4,7 @@
  */
 
 const MemberData = (() => {
-  const API_BASE = '/api';
+  const API_BASE = window.FITLIFE_API_BASE || '/api';
 
   async function getMembers() {
     try {

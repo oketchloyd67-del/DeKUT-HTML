@@ -105,4 +105,16 @@ This enhanced version includes:
 - The chat assistant answers common questions from a local script
 - WhatsApp and phone links use `+254 712 345 678`
 
-No environment variables are required. Just run `npm start`.
+## Deployment
+
+The Express server can host the whole site (`npm start`), or the pages can be
+served statically (Vercel, GitHub Pages) while the API runs on Render. `js/config.js`
+switches the API host automatically: pages served by the Node server or from
+`localhost` use `/api`, every other host calls the deployed backend at
+`https://fit-life-gym-dib1.onrender.com/api`. Change `BACKEND_ORIGIN` there if the
+backend moves.
+
+The server needs no configuration; Render supplies `PORT` itself. CORS is open
+because the front end and API can live on different domains. Keep in mind that
+`data/` is written to disk, so the backend needs a persistent disk (or a real
+database) or member accounts will be lost whenever the service restarts.

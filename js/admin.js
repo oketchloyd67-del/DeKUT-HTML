@@ -7,6 +7,9 @@
 (function () {
   "use strict";
 
+  // API host: same origin when this server hosts the pages, otherwise the deployed backend
+  var API_BASE = window.FITLIFE_API_BASE || "/api";
+
   // DOM Elements
   var statMembers = document.getElementById("stat-members");
   var statTrainers = document.getElementById("stat-trainers");
@@ -118,9 +121,9 @@
   async function updateStats() {
     try {
       const [membersRes, revenueRes, trainersRes] = await Promise.all([
-        fetch('/api/members/count'),
-        fetch('/api/revenue'),
-        fetch('/api/trainers')
+        fetch(API_BASE + '/members/count'),
+        fetch(API_BASE + '/revenue'),
+        fetch(API_BASE + '/trainers')
       ]);
       
       const memberData = await membersRes.json();
@@ -209,7 +212,7 @@
   // Render trainers
   async function renderTrainers(filter) {
     try {
-      const response = await fetch('/api/trainers');
+      const response = await fetch(API_BASE + '/trainers');
       trainersData = await response.json();
       
       var filtered = trainersData;
@@ -258,7 +261,7 @@
   // Render payments
   async function renderPayments(filter) {
     try {
-      const response = await fetch('/api/payments');
+      const response = await fetch(API_BASE + '/payments');
       paymentsData = await response.json();
       
       const tableBody = document.getElementById("payments-table-body");
@@ -379,7 +382,7 @@
       if (!email) return;
       
       try {
-        const response = await fetch('/api/trainers', {
+        const response = await fetch(API_BASE + '/trainers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -414,7 +417,7 @@
       };
       
       try {
-        const response = await fetch('/api/settings', {
+        const response = await fetch(API_BASE + '/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(settings)
@@ -451,7 +454,7 @@
       });
       
       try {
-        const response = await fetch('/api/settings', {
+        const response = await fetch(API_BASE + '/settings', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ pricing: pricing })
@@ -474,7 +477,7 @@
   // Load saved settings
   async function loadSettings() {
     try {
-      const response = await fetch('/api/settings');
+      const response = await fetch(API_BASE + '/settings');
       if (response.ok) {
         const settings = await response.json();
         if (settings.gymName) document.getElementById("setting-gym-name").value = settings.gymName;
@@ -556,7 +559,7 @@
       if (!trainer) return;
       
       const newStatus = !trainer.active;
-      const response = await fetch('/api/trainers/' + id, {
+      const response = await fetch(API_BASE + '/trainers/' + id, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: newStatus })
